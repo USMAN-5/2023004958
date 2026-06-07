@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Center - Priority Inbox</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; padding: 24px; margin: 0; color: #0f172a; }
+        .container { max-width: 600px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        h1 { font-size: 24px; margin: 0; display: flex; align-items: center; gap: 8px; }
+        h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; margin: 20px 0 10px 0; }
+        .primary-title { color: #dc2626; }
+        .other-title { color: #64748b; }
+        .card { background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative; }
+        .card.critical { border-left: 5px solid #dc2626; }
+        .card.high { border-left: 5px solid #ea580c; }
+        .card.medium { border-left: 5px solid #cbd5e1; }
+        .card.info { border-left: 5px solid #cbd5e1; }
+        .card-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+        .badge { background: #f1f5f9; padding: 2px 8px; border-radius: 20px; font-size: 11px; }
+        h3 { margin: 0 0 6px 0; font-size: 16px; }
+        p { margin: 0 0 12px 0; color: #475569; font-size: 14px; line-height: 1.4; }
+        .time { font-size: 11px; color: #94a3b8; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔔 Portal Center</h1>
+            <div style="font-weight: bold; color: #64748b;">Priority Inbox Dashboard</div>
+        </header>
+
+        <div id="primary-section">
+            <h2 class="primary-title">🚨 Primary Core Updates</h2>
+            <div id="primary-container">Loading primary updates...</div>
+        </div>
+
+        <hr>
+
+        <div id="other-section">
+            <h2 class="other-title">📥 Other Notifications</h2>
+            <div id="other-container">Loading secondary updates...</div>
+        </div>
+    </div>
+
+    <script>
+        // Directly query your verified backend port 5000 live server engine
+        fetch('http://localhost:5000/api/v1/notifications/priority-inbox')
+            .then(res => res.json())
+            .then(res => {
+                const data = res.data;
+                
+                // Render Primary Inbox
+                let primaryHtml = '';
+                if(data.primary.length === 0) {
+                    primaryHtml = '<p style="color: #64748b;">No critical updates.</p>';
+                } else {
+                    data.primary.forEach(item => {
+                        primaryHtml += `
+                            <div class="card ${item.priority}">
+                                <div class="card-meta"><span>${item.category}</span><span class="badge">${item.priority}</span></div>
+                                <h3>${item.title}</h3>
+                                <p>${item.body}</p>
+                                <div class="time">${new Date(item.createdAt).toLocaleString()}</div>
+                            </div>`;
+                    });
+                }
+                document.getElementById('primary-container').innerHTML = primaryHtml;
+
+                // Render Other Inbox
+                let otherHtml = '';
+                if(data.other.length === 0) {
+                    otherHtml = '<p style="color: #64748b;">No secondary updates.</p>';
+                } else {
+                    data.other.forEach(item => {
+                        otherHtml += `
+                            <div class="card ${item.priority}">
+                                <div class="card-meta"><span>${item.category}</span><span class="badge">${item.priority}</span></div>
+                                <h3>${item.title}</h3>
+                                <p>${item.body}</p>
+                                <div class="time">${new Date(item.createdAt).toLocaleString()}</div>
+                            </div>`;
+                    });
+                }
+                document.getElementById('other-container').innerHTML = otherHtml;
+            })
+            .catch(err => {
+                document.getElementById('primary-container').innerHTML = 'Error communicating with backend API engine.';
+                console.error(err);
+            });
+    </script>
+</body>
+</html>
